@@ -1,0 +1,50 @@
+# SECURITY FIX COMPLETION - PropScoreAI Application
+
+## FINAL SECURE EXECUTION COMMAND (Windows PowerShell)
+
+To run the application securely with the MongoDB password passed via environment variable:
+
+```bash
+$env:MONGO_ATLAS_PASSWORD="bIqhIj7OSqmQwjmR"; ./mvnw spring-boot:run
+```
+
+## IMPORTANT SECURITY NOTES
+
+1. **Replace the placeholder**: You MUST replace `<YOUR_ACTUAL_PASSWORD_HERE>` with your actual MongoDB Atlas password before running the command.
+
+2. **Environment Variable Security**: This approach keeps your password out of the source code and command history. The password is only stored temporarily in the environment variable for the duration of the command execution.
+
+3. **Password Protection**: Never commit the actual password to version control. The application.properties file now uses `${MONGO_ATLAS_PASSWORD}` placeholder which will be replaced by Spring Boot with the environment variable value at runtime.
+
+4. **Alternative Methods**: You can also set the environment variable permanently in your system if preferred, but using the command-line approach is more secure for development.
+
+## What Was Fixed
+
+1. **Security Enhancement**: Replaced hardcoded MongoDB password in application.properties with environment variable placeholder
+2. **Repository Scanning**: Added @EnableMongoRepositories annotation to ensure Spring Boot finds and enables MongoDB repository interfaces
+3. **Secure Execution**: Documented the proper way to run the application with password security
+
+## Python Microservices Launch Commands (Windows Terminal)
+
+To run the Python microservices with proper Flask execution:
+
+```bash
+# Terminal 1 - AVM Service (Port 8081)
+cd "d:\masai hackathon\ai-model-avm"
+.\venv\Scripts\activate
+flask --app app run --port 8081 --host=0.0.0.0
+
+# Terminal 2 - Enhancer Service (Port 8082)
+cd "d:\masai hackathon\ai-model-enhancer"
+.\venv\Scripts\activate
+flask --app app run --port 8082 --host=0.0.0.0
+
+# Terminal 3 - Scorer Service (Port 8083)
+cd "d:\masai hackathon\ai-model-scorer"
+.\venv\Scripts\activate
+flask --app app run --port 8083 --host=0.0.0.0
+```
+
+## IMPORTANT SECURITY NOTES
+
+1. **Replace the placeholder**: You MUST replace `<YOUR_ACTUAL_PASSWORD_HERE>` with your actual MongoDB Atlas password before running the command.

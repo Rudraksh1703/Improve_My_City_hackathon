@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏙️ Improve My City - Interactive Map</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+
+    <!-- Leaflet CSS (for map) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <!-- Custom CSS -->
+    <link href="styles.css" rel="stylesheet">
+
+    <style>
+        #map {
+            height: 600px;
+            width: 100%;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .complaint-marker {
+            background: #3498db;
+            color: white;
+            padding: 0.5rem;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            max-width: 200px;
+        }
+
+        .complaint-list-item {
+            background: white;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid #3498db;
+        }
+
+        .complaint-type-badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 15px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .filter-buttons {
+            margin-bottom: 1rem;
+        }
+
+        .filter-btn {
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <h1><i class="bi bi-map"></i> Interactive City Map</h1>
+            <p>View active complaints and issues in your city</p>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="bi bi-house"></i> Back to Report
+            </a>
+
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="dashboard.html">
+                    <i class="bi bi-speedometer2"></i> Admin Dashboard
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mt-4">
+        <!-- Filter Buttons -->
+        <div class="filter-buttons">
+            <button class="btn btn-primary filter-btn active" data-type="all">
+                <i class="bi bi-grid"></i> All Issues
+            </button>
+            <button class="btn btn-outline-danger filter-btn" data-type="Pothole">
+                <i class="bi bi-exclamation-triangle"></i> Potholes
+            </button>
+            <button class="btn btn-outline-info filter-btn" data-type="Water Leakage">
+                <i class="bi bi-droplet"></i> Water Issues
+            </button>
+            <button class="btn btn-outline-warning filter-btn" data-type="Road Damage">
+                <i class="bi bi-road"></i> Road Damage
+            </button>
+        </div>
+
+        <!-- Map Container -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h4><i class="bi bi-map"></i> City Issues Map</h4>
+                    </div>
+                    <div class="card-body">
+                        <div id="map"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Issues List -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h4><i class="bi bi-list-ul"></i> Active Issues List</h4>
+                    </div>
+                    <div class="card-body">
+                        <div id="issues-list" class="issues-list">
+                            <div class="text-center text-muted">
+                                <i class="bi bi-arrow-clockwise spinning"></i>
+                                Loading issues...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="row mt-4">
+            <div class="col-md-3">
+                <div class="card stats-card">
+                    <div class="stats-number" id="total-issues">0</div>
+                    <div class="stats-label">Total Active Issues</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card">
+                    <div class="stats-number" id="potholes-count">0</div>
+                    <div class="stats-label">Potholes</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card">
+                    <div class="stats-number" id="water-count">0</div>
+                    <div class="stats-label">Water Issues</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card">
+                    <div class="stats-number" id="road-count">0</div>
+                    <div class="stats-label">Road Damage</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center mt-5 py-4 text-white">
+        <div class="container">
+            <p>&copy; 2024 Improve My City. Making our neighborhoods better together.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        let map;
+        let markers = [];
+        let allComplaints = [];
+        let filteredComplaints = [];
+
+        // Initialize map
+        function initMap() {
+            // Default center (you can change this to your city's coordinates)
+            map = L.map('map').setView([40.7128, -74.0060], 12); // New York coordinates as example
+
+            // Add OpenStreetMap tiles
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors',
+                maxZoom: 19
+            }).addTo(map);
+        }
+
+        // Fetch complaints data
+        async function fetchComplaintsData() {
+            try {
+                const response = await fetch('http://localhost:8080/api/complaints/map-data');
+
+                if (response.ok) {
+                    allComplaints = await response.json();
+                    filteredComplaints = allComplaints;
+                    updateStatistics();
+                    displayComplaints();
+                    addMarkersToMap();
+                } else {
+                    document.getElementById('issues-list').innerHTML = `
+                        <div class="text-center text-danger">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            Failed to load complaints data. Please try again later.
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error fetching complaints data:', error);
+                document.getElementById('issues-list').innerHTML = `
+                    <div class="text-center text-danger">
+                        <i class="bi bi-wifi-off"></i>
+                        Unable to connect to server. Please check if all services are running.
+                    </div>
+                `;
+            }
+        }
+
+        // Add markers to map
+        function addMarkersToMap() {
+            // Clear existing markers
+            markers.forEach(marker => map.removeLayer(marker));
+            markers = [];
+
+            filteredComplaints.forEach(complaint => {
+                if (complaint.latitude && complaint.longitude) {
+                    const marker = L.marker([complaint.latitude, complaint.longitude])
+                        .addTo(map)
+                        .bindPopup(`
+                            <div class="complaint-marker">
+                                <strong>${complaint.issueType}</strong><br>
+                                <small>${complaint.rawAddress}</small><br>
+                                <span class="badge bg-warning">Status: ${complaint.status}</span><br>
+                                <small class="text-muted">ID: ${complaint.id}</small>
+                            </div>
+                        `);
+
+                    markers.push(marker);
+                }
+            });
+
+            // Fit map to show all markers
+            if (markers.length > 0) {
+                const group = new L.featureGroup(markers);
+                map.fitBounds(group.getBounds().pad(0.1));
+            }
+        }
+
+        // Display complaints in list
+        function displayComplaints() {
+            const issuesList = document.getElementById('issues-list');
+
+            if (filteredComplaints.length === 0) {
+                issuesList.innerHTML = `
+                    <div class="text-center text-muted">
+                        <i class="bi bi-check-circle"></i>
+                        No active issues found in selected categories.
+                    </div>
+                `;
+                return;
+            }
+
+            issuesList.innerHTML = filteredComplaints.map(complaint => `
+                <div class="complaint-list-item">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1">
+                                <span class="complaint-type-badge bg-danger">${complaint.issueType}</span>
+                                ${complaint.rawAddress}
+                            </h6>
+                            <small class="text-muted">
+                                <i class="bi bi-person"></i> Submitted by: ${complaint.userId}<br>
+                                <i class="bi bi-clock"></i> Status: <strong>${complaint.status}</strong><br>
+                                <i class="bi bi-calendar"></i> Submitted: ${new Date(complaint.submissionTimestamp).toLocaleDateString()}
+                            </small>
+                        </div>
+                        ${complaint.latitude && complaint.longitude ?
+                            `<small class="text-muted">
+                                <i class="bi bi-geo-alt"></i>
+                                ${complaint.latitude.toFixed(4)}, ${complaint.longitude.toFixed(4)}
+                            </small>` : ''
+                        }
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Update statistics
+        function updateStatistics() {
+            document.getElementById('total-issues').textContent = filteredComplaints.length;
+
+            const potholes = filteredComplaints.filter(c => c.issueType === 'Pothole').length;
+            const water = filteredComplaints.filter(c => c.issueType === 'Water Leakage').length;
+            const road = filteredComplaints.filter(c => c.issueType === 'Road Damage').length;
+
+            document.getElementById('potholes-count').textContent = potholes;
+            document.getElementById('water-count').textContent = water;
+            document.getElementById('road-count').textContent = road;
+        }
+
+        // Filter complaints by type
+        function filterComplaints(type) {
+            if (type === 'all') {
+                filteredComplaints = allComplaints;
+            } else {
+                filteredComplaints = allComplaints.filter(complaint => complaint.issueType === type);
+            }
+
+            updateStatistics();
+            displayComplaints();
+            addMarkersToMap();
+
+            // Update active filter button
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-type="${type}"]`).classList.add('active');
+        }
+
+        // Initialize everything when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initMap();
+            fetchComplaintsData();
+
+            // Add filter button event listeners
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const type = this.getAttribute('data-type');
+                    filterComplaints(type);
+                });
+            });
+
+            // Auto-refresh data every 30 seconds
+            setInterval(fetchComplaintsData, 30000);
+
+            console.log('🏙️ Improve My City - Map View loaded successfully');
+        });
+
+        // Add some CSS for the spinning icon
+        const style = document.createElement('style');
+        style.textContent = `
+            .spinning {
+                animation: spin 1s linear infinite;
+            }
+
+            @keyframes spin {
+                from { transform: rotate(0deg); }
+                to { transform: rotate(360deg); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

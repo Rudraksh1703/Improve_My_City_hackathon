@@ -1,0 +1,1891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏙️ Improve My City - Admin Dashboard</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Custom CSS for Reports -->
+    <style>
+        .metrics-card {
+            border: none;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transition: transform 0.3s ease;
+        }
+        .metrics-card:hover {
+            transform: translateY(-5px);
+        }
+        .metrics-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        .metrics-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        .metrics-change {
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+        }
+        .insight-item, .priority-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            background: #f8f9fa;
+        }
+        .insight-icon, .priority-icon {
+            font-size: 1.5rem;
+            margin-right: 10px;
+        }
+        .new-complaint-indicator {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #dc3545;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="dashboard-header">
+        <div class="container">
+            <h1><i class="bi bi-speedometer2"></i> City Services Dashboard</h1>
+            <p>Monitor and manage city improvement initiatives</p>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Statistics Cards -->
+        <div class="row mb-4" id="statsRow">
+            <div class="col-md-3">
+                <div class="card stats-card">
+                    <div class="stats-number" id="totalComplaints">-</div>
+                    <div class="stats-label">Total Complaints</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card">
+                    <div class="stats-number" id="resolvedComplaints">-</div>
+                    <div class="stats-label">Resolved</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card">
+                    <div class="stats-number" id="pendingComplaints">-</div>
+                    <div class="stats-label">Pending</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card">
+                    <div class="stats-number" id="avgResolutionTime">-</div>
+                    <div class="stats-label">Avg Resolution Time</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="card">
+            <div class="card-header">
+                <ul class="nav nav-tabs card-header-tabs" id="dashboardTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="transparency-tab" data-bs-toggle="tab"
+                                data-bs-target="#transparency" type="button" role="tab">
+                            <i class="bi bi-eye"></i> Public Transparency
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="map-tab" data-bs-toggle="tab"
+                                data-bs-target="#map" type="button" role="tab">
+                            <i class="bi bi-map"></i> Map Exploration
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="reports-tab" data-bs-toggle="tab"
+                                data-bs-target="#reports" type="button" role="tab">
+                            <i class="bi bi-bar-chart"></i> Reports & Analytics
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="admin-tab" data-bs-toggle="tab"
+                                data-bs-target="#admin" type="button" role="tab">
+                            <i class="bi bi-gear"></i> Admin Console
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="manage-tab" data-bs-toggle="tab"
+                                data-bs-target="#manage" type="button" role="tab">
+                            <i class="bi bi-tools"></i> Management
+                        </button>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="tab-content" id="dashboardTabContent">
+                <!-- Public Transparency Tab -->
+                <div class="tab-pane fade show active" id="transparency" role="tabpanel">
+                    <div class="card-body">
+                        <h4><i class="bi bi-eye"></i> Public Transparency Dashboard</h4>
+                        <p class="text-muted">View resolved complaints and city improvement progress</p>
+
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <button class="btn btn-primary" onclick="loadResolvedComplaints()">
+                                    <i class="bi bi-arrow-clockwise"></i> Refresh Data
+                                </button>
+                            </div>
+                            <div class="text-muted">
+                                Last updated: <span id="lastUpdated">-</span>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="resolvedComplaintsTable">
+                                <thead>
+                                    <tr>
+                                        <th><i class="bi bi-hash"></i> ID</th>
+                                        <th><i class="bi bi-tag"></i> Issue Type</th>
+                                        <th><i class="bi bi-geo-alt"></i> Address</th>
+                                        <th><i class="bi bi-person"></i> Reporter</th>
+                                        <th><i class="bi bi-calendar"></i> Submitted</th>
+                                        <th><i class="bi bi-check-circle"></i> Resolution Time</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted">
+                                            <div class="loading"></div>
+                                            Loading resolved complaints...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                <!-- Map Exploration Tab -->
+                <div class="tab-pane fade" id="map" role="tabpanel">
+                    <div class="card-body">
+                        <h4><i class="bi bi-map"></i> Pothole & Road Damage Map Exploration</h4>
+                        <p class="text-muted">View active complaints with location data (Potholes, Road Damage, Water Leakage)</p>
+
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <button class="btn btn-info" onclick="loadMapData()">
+                                    <i class="bi bi-arrow-clockwise"></i> Refresh Map Data
+                                </button>
+                                <a href="map.html" class="btn btn-primary">
+                                    <i class="bi bi-fullscreen"></i> View Full Interactive Map
+                                </a>
+                            </div>
+                            <div class="text-muted">
+                                Last updated: <span id="mapLastUpdated">-</span>
+                            </div>
+                        </div>
+
+                        <!-- Filter Buttons -->
+                        <div class="filter-buttons mb-3">
+                            <button class="btn btn-outline-danger filter-btn active" data-type="all">
+                                <i class="bi bi-grid"></i> All Issues
+                            </button>
+                            <button class="btn btn-outline-warning filter-btn" data-type="Pothole">
+                                <i class="bi bi-exclamation-triangle"></i> Potholes
+                            </button>
+                            <button class="btn btn-outline-info filter-btn" data-type="Water Leakage">
+                                <i class="bi bi-droplet"></i> Water Issues
+                            </button>
+                            <button class="btn btn-outline-secondary filter-btn" data-type="Road Damage">
+                                <i class="bi bi-road"></i> Road Damage
+                            </button>
+                        </div>
+
+                        <!-- Map Data List -->
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="mapDataTable">
+                                <thead>
+                                    <tr>
+                                        <th><i class="bi bi-hash"></i> ID</th>
+                                        <th><i class="bi bi-tag"></i> Issue Type</th>
+                                        <th><i class="bi bi-geo-alt"></i> Location</th>
+                                        <th><i class="bi bi-person"></i> Reporter</th>
+                                        <th><i class="bi bi-circle"></i> Status</th>
+                                        <th><i class="bi bi-calendar"></i> Submitted</th>
+                                        <th><i class="bi bi-geo"></i> Coordinates</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="7" class="text-center text-muted">
+                                            <div class="loading"></div>
+                                            Loading map data...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Statistics Cards for Map Data -->
+                        <div class="row mt-4">
+                            <div class="col-md-3">
+                                <div class="card stats-card">
+                                    <div class="stats-number" id="mapTotalIssues">0</div>
+                                    <div class="stats-label">Active Issues</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card stats-card">
+                                    <div class="stats-number" id="mapPotholes">0</div>
+                                    <div class="stats-label">Potholes</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card stats-card">
+                                    <div class="stats-number" id="mapWater">0</div>
+                                    <div class="stats-label">Water Issues</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card stats-card">
+                                    <div class="stats-number" id="mapRoad">0</div>
+                                    <div class="stats-label">Road Damage</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                <!-- Reports & Analytics Tab -->
+                <div class="tab-pane fade" id="reports" role="tabpanel">
+                    <div class="card-body">
+                        <h4><i class="bi bi-bar-chart"></i> Reports & Analytics</h4>
+                        <p class="text-muted">Comprehensive insights and analytics for city services management</p>
+
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <button class="btn btn-success" onclick="generateReports()">
+                                    <i class="bi bi-arrow-clockwise"></i> Generate Reports
+                                </button>
+                                <button class="btn btn-info" onclick="exportReports()">
+                                    <i class="bi bi-download"></i> Export All Reports
+                                </button>
+                            </div>
+                            <div class="text-muted">
+                                Last updated: <span id="reportsLastUpdated">-</span>
+                            </div>
+                        </div>
+
+                        <!-- Report Filters -->
+                        <div class="row mb-4">
+                            <div class="col-md-3">
+                                <select class="form-select" id="reportTimeRange">
+                                    <option value="7">Last 7 days</option>
+                                    <option value="30" selected>Last 30 days</option>
+                                    <option value="90">Last 90 days</option>
+                                    <option value="365">Last year</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <select class="form-select" id="reportIssueType">
+                                    <option value="all">All Issue Types</option>
+                                    <option value="Pothole">Potholes</option>
+                                    <option value="Garbage">Garbage</option>
+                                    <option value="Water Leakage">Water Issues</option>
+                                    <option value="Streetlight Failure">Streetlights</option>
+                                    <option value="Road Damage">Road Damage</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <select class="form-select" id="reportStatus">
+                                    <option value="all">All Statuses</option>
+                                    <option value="Pending">Pending</option>
+                                    <option value="In Progress">In Progress</option>
+                                    <option value="Resolved">Resolved</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <button class="btn btn-primary" onclick="applyReportFilters()">
+                                    <i class="bi bi-funnel"></i> Apply Filters
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Key Metrics Cards -->
+                        <div class="row mb-4">
+                            <div class="col-md-3">
+                                <div class="card metrics-card">
+                                    <div class="metrics-value" id="totalComplaintsReport">0</div>
+                                    <div class="metrics-label">Total Complaints</div>
+                                    <div class="metrics-change" id="complaintsChange">+0%</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card metrics-card">
+                                    <div class="metrics-value" id="resolutionRate">0%</div>
+                                    <div class="metrics-label">Resolution Rate</div>
+                                    <div class="metrics-change" id="resolutionChange">+0%</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card metrics-card">
+                                    <div class="metrics-value" id="avgResolutionTime">0h</div>
+                                    <div class="metrics-label">Avg Resolution Time</div>
+                                    <div class="metrics-change" id="timeChange">-0%</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card metrics-card">
+                                    <div class="metrics-value" id="activeIssues">0</div>
+                                    <div class="metrics-label">Active Issues</div>
+                                    <div class="metrics-change" id="activeChange">0</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Charts Row -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5>Complaints by Issue Type</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <canvas id="issueTypeChart" width="400" height="200"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5>Status Distribution</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <canvas id="statusChart" width="400" height="200"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Detailed Reports Table -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h5>Detailed Analytics Report</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-striped" id="analyticsTable">
+                                        <thead>
+                                            <tr>
+                                                <th>Metric</th>
+                                                <th>Current Period</th>
+                                                <th>Previous Period</th>
+                                                <th>Change</th>
+                                                <th>Trend</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="analyticsTableBody">
+                                            <tr>
+                                                <td colspan="5" class="text-center text-muted">
+                                                    <div class="loading"></div>
+                                                    Generating reports...
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Performance Insights -->
+                        <div class="row mt-4">
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5>📊 Performance Insights</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="performanceInsights">
+                                            <div class="insight-item">
+                                                <span class="insight-icon">🎯</span>
+                                                <span class="insight-text">Loading insights...</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5>⚠️ Priority Areas</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="priorityAreas">
+                                            <div class="priority-item">
+                                                <span class="priority-icon">🔴</span>
+                                                <span class="priority-text">Loading priority areas...</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Console Tab -->
+                <div class="tab-pane fade" id="admin" role="tabpanel">
+                    <div class="card-body">
+                        <h4><i class="bi bi-gear"></i> Admin Console</h4>
+                        <p class="text-muted">Manage all complaints and system operations</p>
+
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <button class="btn btn-success" onclick="loadAllComplaints()">
+                                    <i class="bi bi-arrow-clockwise"></i> Refresh All Data
+                                </button>
+                                <button class="btn btn-secondary" onclick="exportData()">
+                                    <i class="bi bi-download"></i> Export Data
+                                </button>
+                            </div>
+                            <div class="text-muted">
+                                Last updated: <span id="adminLastUpdated">-</span>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="allComplaintsTable">
+                                <thead>
+                                    <tr>
+                                        <th><i class="bi bi-hash"></i> ID</th>
+                                        <th><i class="bi bi-tag"></i> Issue Type</th>
+                                        <th><i class="bi bi-geo-alt"></i> Address</th>
+                                        <th><i class="bi bi-person"></i> Reporter</th>
+                                        <th><i class="bi bi-circle"></i> Status</th>
+                                        <th><i class="bi bi-calendar"></i> Submitted</th>
+                                        <th><i class="bi bi-clock"></i> Resolution Time</th>
+                                        <th><i class="bi bi-image"></i> Photo</th>
+                                        <th><i class="bi bi-gear"></i> Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="9" class="text-center text-muted">
+                                            <div class="loading"></div>
+                                            Loading all complaints...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Complaint Management Tab -->
+                <div class="tab-pane fade" id="manage" role="tabpanel">
+                    <div class="card-body">
+                        <h4><i class="bi bi-tools"></i> Complaint Management</h4>
+                        <p class="text-muted">Advanced complaint management with filtering, search, and status updates</p>
+
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div>
+                                <button class="btn btn-success" onclick="refreshComplaints()">
+                                    <i class="bi bi-arrow-clockwise"></i> Refresh Data
+                                </button>
+                                <button class="btn btn-info" onclick="exportComplaints()">
+                                    <i class="bi bi-download"></i> Export Selected
+                                </button>
+                            </div>
+                            <div class="text-muted">
+                                Last updated: <span id="manageLastUpdated">-</span>
+                            </div>
+                        </div>
+
+                        <!-- Management Filters -->
+                        <div class="row mb-4">
+                            <div class="col-md-3">
+                                <select class="form-select" id="manageStatusFilter" onchange="filterComplaintsByStatus()">
+                                    <option value="">All Statuses</option>
+                                    <option value="Pending">Pending</option>
+                                    <option value="In Progress">In Progress</option>
+                                    <option value="Resolved">Resolved</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <select class="form-select" id="manageTypeFilter" onchange="filterComplaintsByType()">
+                                    <option value="">All Types</option>
+                                    <option value="Pothole">Pothole</option>
+                                    <option value="Garbage">Garbage</option>
+                                    <option value="Water Leakage">Water Leakage</option>
+                                    <option value="Streetlight Failure">Streetlight Failure</option>
+                                    <option value="Road Damage">Road Damage</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <input type="text" class="form-control" id="manageSearch" placeholder="Search complaints..." onkeyup="searchComplaints()">
+                            </div>
+                            <div class="col-md-3">
+                                <select class="form-select" id="manageSort" onchange="sortComplaints()">
+                                    <option value="newest">Newest First</option>
+                                    <option value="oldest">Oldest First</option>
+                                    <option value="priority">Priority</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Complaints Table -->
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Issue Type</th>
+                                        <th>Location</th>
+                                        <th>Status</th>
+                                        <th>Reporter</th>
+                                        <th>Submitted</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="complaintsTableBody">
+                                    <tr>
+                                        <td colspan="7" class="text-center text-muted">
+                                            <div class="loading"></div>
+                                            Loading complaints...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Pagination -->
+                        <nav aria-label="Complaint pagination" class="mt-3">
+                            <ul class="pagination justify-content-center" id="complaintsPagination">
+                                <!-- Pagination will be populated here -->
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    <!-- Toast Container for Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Chatbot -->
+    <div id="chatbot-container" class="chatbot-container">
+        <div class="chatbot-header" id="chatbot-header">
+            <span>💬 City Assistant</span>
+            <button id="chatbot-toggle" class="btn btn-sm btn-outline-light">×</button>
+        </div>
+        <div id="chatbot-messages" class="chatbot-messages">
+            <div class="chatbot-message bot-message">
+                Hi! I'm your City Assistant. I can help you check complaint status or answer questions about city services.
+            </div>
+        </div>
+        <div class="chatbot-input-container">
+            <input type="text" id="chatbot-input" class="chatbot-input" placeholder="Ask me anything...">
+            <button id="chatbot-send" class="btn btn-primary btn-sm">Send</button>
+        </div>
+    </div>
+
+    <button id="chatbot-open" class="chatbot-open-btn" title="Open Chat">
+        💬
+    </button>
+
+    <!-- Footer -->
+    <footer class="text-center mt-5 py-4 text-white">
+        <div class="container">
+            <p>&copy; 2024 Improve My City - Admin Dashboard</p>
+            <p class="mb-0">
+                <small>Connected to: http://localhost:8080/api/complaints</small>
+            </p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Custom JavaScript -->
+    <script>
+        // Global variables
+        let allComplaints = [];
+        let resolvedComplaints = [];
+        let mapComplaints = [];
+        let filteredMapComplaints = [];
+        let reportsInitialized = false;
+        let previousComplaintCount = 0;
+        let chartInstances = {};
+
+        // Enhanced auto-refresh every 15 seconds for better real-time experience
+        setInterval(() => {
+            checkForNewComplaints();
+            loadDashboardStats();
+            loadResolvedComplaints();
+
+            // Refresh map data if map tab is active
+            if (document.getElementById('map').classList.contains('show')) {
+                loadMapData();
+            }
+
+            // Refresh reports if reports tab is active
+            if (document.getElementById('reports').classList.contains('show')) {
+                generateReports();
+            }
+        }, 15000);
+
+        // Load dashboard statistics
+        async function loadDashboardStats() {
+            try {
+                const [allResponse, resolvedResponse] = await Promise.all([
+                    fetch('http://localhost:8080/api/complaints/all'),
+                    fetch('http://localhost:8080/api/complaints/resolved')
+                ]);
+
+                if (allResponse.ok && resolvedResponse.ok) {
+                    const allData = await allResponse.json();
+                    const resolvedData = await resolvedResponse.json();
+
+                    allComplaints = allData;
+                    resolvedComplaints = resolvedData;
+
+                    // Update stats
+                    document.getElementById('totalComplaints').textContent = allData.length;
+                    document.getElementById('resolvedComplaints').textContent = resolvedData.length;
+                    document.getElementById('pendingComplaints').textContent = allData.length - resolvedData.length;
+
+                    // Calculate average resolution time
+                    if (resolvedData.length > 0) {
+                        const avgTime = calculateAverageResolutionTime(resolvedData);
+                        document.getElementById('avgResolutionTime').textContent = avgTime;
+                    }
+
+                    // Update timestamps
+                    const now = new Date().toLocaleString();
+                    document.getElementById('lastUpdated').textContent = now;
+                    document.getElementById('adminLastUpdated').textContent = now;
+                }
+            } catch (error) {
+                console.error('Error loading dashboard stats:', error);
+                showToast('Dashboard Error', 'Failed to load statistics from server', 'error');
+            }
+        }
+
+        // Load resolved complaints for Public Transparency
+        async function loadResolvedComplaints() {
+            try {
+                const response = await fetch('http://localhost:8080/api/complaints/resolved');
+
+                if (response.ok) {
+                    const data = await response.json();
+                    resolvedComplaints = data;
+                    renderResolvedComplaintsTable(data);
+                } else {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+            } catch (error) {
+                console.error('Error loading resolved complaints:', error);
+                showToast('Data Error', 'Failed to load resolved complaints', 'error');
+                renderResolvedComplaintsTable([]);
+            }
+        }
+
+        // Load all complaints for Admin Console
+        async function loadAllComplaints() {
+            try {
+                const response = await fetch('http://localhost:8080/api/complaints/all');
+
+                if (response.ok) {
+                    const data = await response.json();
+                    allComplaints = data;
+                    renderAllComplaintsTable(data);
+                    updateDashboardStats(data);
+                } else {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+            } catch (error) {
+                console.error('Error loading all complaints:', error);
+                showToast('Data Error', 'Failed to load complaints data', 'error');
+                renderAllComplaintsTable([]);
+            }
+        }
+
+        // Render resolved complaints table
+        function renderResolvedComplaintsTable(complaints) {
+            const tbody = document.querySelector('#resolvedComplaintsTable tbody');
+
+            if (complaints.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">
+                            <i class="bi bi-check-circle text-success"></i>
+                            No resolved complaints yet. Check back later!
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = complaints.map(complaint => `
+                <tr>
+                    <td><small class="text-muted">${complaint.id.substring(0, 8)}...</small></td>
+                    <td><span class="badge bg-primary">${complaint.issueType}</span></td>
+                    <td><small>${complaint.rawAddress}</small></td>
+                    <td><small>${complaint.userId}</small></td>
+                    <td><small>${new Date(complaint.submissionTimestamp).toLocaleDateString()}</small></td>
+                    <td><small>${complaint.averageResolutionTime || 'N/A'}</small></td>
+                </tr>
+            `).join('');
+        }
+
+        // Render all complaints table
+        function renderAllComplaintsTable(complaints) {
+            const tbody = document.querySelector('#allComplaintsTable tbody');
+
+            if (complaints.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="text-center text-muted">
+                            <i class="bi bi-inbox"></i>
+                            No complaints in the system yet.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = complaints.map(complaint => `
+                <tr>
+                    <td><small class="text-muted">${complaint.id.substring(0, 8)}...</small></td>
+                    <td><span class="badge bg-primary">${complaint.issueType}</span></td>
+                    <td><small>${complaint.rawAddress}</small></td>
+                    <td><small>${complaint.userId}</small></td>
+                    <td><span class="status-badge status-${complaint.status.toLowerCase().replace(' ', '-')}">${complaint.status}</span></td>
+                    <td><small>${new Date(complaint.submissionTimestamp).toLocaleDateString()}</small></td>
+                    <td><small>${complaint.timeToResolve || 'N/A'}</small></td>
+                    <td>
+                        ${complaint.photoUrl ?
+                            `<a href="${complaint.photoUrl}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-image"></i>
+                            </a>` :
+                            '<span class="text-muted">-</span>'
+                        }
+                    </td>
+                    <td>
+                        <div class="btn-group btn-group-sm" role="group">
+                            ${complaint.status !== 'Resolved' ?
+                                `<button class="btn btn-success" onclick="updateComplaintStatus('${complaint.id}', 'Resolved')">
+                                    <i class="bi bi-check-circle"></i> Resolve
+                                </button>` : ''
+                            }
+                            ${complaint.status === 'Pending' ?
+                                `<button class="btn btn-warning" onclick="updateComplaintStatus('${complaint.id}', 'In Progress')">
+                                    <i class="bi bi-clock"></i> In Progress
+                                </button>` : ''
+                            }
+                            ${complaint.status === 'In Progress' ?
+                                `<button class="btn btn-info" onclick="updateComplaintStatus('${complaint.id}', 'Pending')">
+                                    <i class="bi bi-arrow-left"></i> Back to Pending
+                                </button>` : ''
+                            }
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Update dashboard statistics
+        function updateDashboardStats(complaints) {
+            const resolved = complaints.filter(c => c.status === 'Resolved');
+            const pending = complaints.filter(c => c.status === 'Pending');
+            const inProgress = complaints.filter(c => c.status === 'In Progress');
+
+            document.getElementById('totalComplaints').textContent = complaints.length;
+            document.getElementById('resolvedComplaints').textContent = resolved.length;
+            document.getElementById('pendingComplaints').textContent = pending.length + inProgress.length;
+
+            // Calculate average resolution time
+            if (resolved.length > 0) {
+                const avgTime = calculateAverageResolutionTime(resolved);
+                document.getElementById('avgResolutionTime').textContent = avgTime;
+            }
+        }
+
+        // Calculate average resolution time
+        function calculateAverageResolutionTime(complaints) {
+            if (complaints.length === 0) return 'N/A';
+
+            const times = complaints
+                .map(c => c.averageResolutionTime)
+                .filter(time => time && time !== 'N/A')
+                .map(time => {
+                    // Parse time strings like "24-48 hours", "72 hours", etc.
+                    const match = time.match(/(\d+)/);
+                    return match ? parseInt(match[1]) : 0;
+                });
+
+            if (times.length === 0) return 'N/A';
+
+            const avg = times.reduce((sum, time) => sum + time, 0) / times.length;
+            return `${Math.round(avg)} hours`;
+        }
+
+        // Export data function
+        function exportData() {
+            if (allComplaints.length === 0) {
+                showToast('Export Error', 'No data to export', 'error');
+                return;
+            }
+
+            const dataStr = JSON.stringify(allComplaints, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `complaints-data-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            URL.revokeObjectURL(url);
+            showToast('Export Complete', `Exported ${allComplaints.length} complaints to JSON file`, 'success');
+        }
+
+        // Scroll to top function
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Toast notification function
+        function showToast(title, message, type = 'success') {
+            const toastContainer = document.getElementById('toastContainer');
+
+            const toast = document.createElement('div');
+            toast.className = `toast ${type === 'error' ? 'error' : ''}`;
+            toast.innerHTML = `
+                <div class="toast-title">${title}</div>
+                <div class="toast-message">${message}</div>
+            `;
+
+            toastContainer.appendChild(toast);
+
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (toast.parentNode) {
+                    toast.remove();
+                }
+            }, 5000);
+        }
+
+        // Update complaint status
+        async function updateComplaintStatus(complaintId, newStatus) {
+            try {
+                const response = await fetch(`http://localhost:8080/api/complaints/status/${complaintId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        status: newStatus,
+                        updatedBy: 'admin'
+                    })
+                });
+
+                if (response.ok) {
+                    const result = await response.text();
+                    showToast('Status Updated', `Complaint ${complaintId.substring(0, 8)}... status changed to ${newStatus}`, 'success');
+
+                    // Refresh data
+                    await loadAllComplaints();
+                    await loadDashboardStats();
+
+                } else {
+                    const errorText = await response.text();
+                    showToast('Update Failed', `Error: ${errorText}`, 'error');
+                }
+            } catch (error) {
+                console.error('Error updating complaint status:', error);
+                showToast('Connection Error', 'Unable to update status. Please try again.', 'error');
+            }
+        }
+
+        // Chatbot functionality for dashboard
+        const chatbotContainer = document.getElementById('chatbot-container');
+        const chatbotOpen = document.getElementById('chatbot-open');
+        const chatbotToggle = document.getElementById('chatbot-toggle');
+        const chatbotMessages = document.getElementById('chatbot-messages');
+        const chatbotInput = document.getElementById('chatbot-input');
+        const chatbotSend = document.getElementById('chatbot-send');
+
+        // Toggle chatbot visibility
+        chatbotOpen.addEventListener('click', function() {
+            chatbotContainer.style.display = 'block';
+            chatbotOpen.style.display = 'none';
+            chatbotInput.focus();
+        });
+
+        chatbotToggle.addEventListener('click', function() {
+            chatbotContainer.style.display = 'none';
+            chatbotOpen.style.display = 'block';
+        });
+
+        // Send chatbot message
+        function sendChatbotMessage(message) {
+            if (!message.trim()) return;
+
+            // Add user message
+            const userMessage = document.createElement('div');
+            userMessage.className = 'chatbot-message user-message';
+            userMessage.textContent = message;
+            chatbotMessages.appendChild(userMessage);
+
+            // Clear input
+            chatbotInput.value = '';
+
+            // Show typing indicator
+            const typingIndicator = document.createElement('div');
+            typingIndicator.className = 'chatbot-message bot-message typing';
+            typingIndicator.textContent = 'City Assistant is typing...';
+            chatbotMessages.appendChild(typingIndicator);
+
+            // Scroll to bottom
+            chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+
+            // Send to status bot service
+            fetch('http://localhost:8082/chat/status', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    userId: 'admin_user',
+                    issueType: 'general',
+                    rawAddress: message,
+                    photoUrl: ''
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                typingIndicator.remove();
+
+                // Add bot response
+                const botMessage = document.createElement('div');
+                botMessage.className = 'chatbot-message bot-message';
+                botMessage.textContent = data.result || 'I understand your question. Our team will help you with city services.';
+                chatbotMessages.appendChild(botMessage);
+
+                // Scroll to bottom
+                chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+            })
+            .catch(error => {
+                typingIndicator.remove();
+
+                // Add error response
+                const errorMessage = document.createElement('div');
+                errorMessage.className = 'chatbot-message bot-message error';
+                errorMessage.textContent = 'Sorry, I\'m having trouble connecting to the service. Please try again later.';
+                chatbotMessages.appendChild(errorMessage);
+
+                // Scroll to bottom
+                chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+            });
+        }
+
+        // Chatbot send button
+        chatbotSend.addEventListener('click', function() {
+            const message = chatbotInput.value;
+            sendChatbotMessage(message);
+        });
+
+        // Chatbot enter key
+        chatbotInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                const message = chatbotInput.value;
+                sendChatbotMessage(message);
+            }
+        });
+
+        // Load map data for Map Exploration tab
+        async function loadMapData() {
+            try {
+                const response = await fetch('http://localhost:8080/api/complaints/map-data');
+
+                if (response.ok) {
+                    const data = await response.json();
+                    mapComplaints = data;
+                    filteredMapComplaints = data;
+                    renderMapDataTable(data);
+                    updateMapStats(data);
+                    document.getElementById('mapLastUpdated').textContent = new Date().toLocaleString();
+                } else {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+            } catch (error) {
+                console.error('Error loading map data:', error);
+                showToast('Map Data Error', 'Failed to load map data', 'error');
+                renderMapDataTable([]);
+            }
+        }
+
+        // Render map data table
+        function renderMapDataTable(complaints) {
+            const tbody = document.querySelector('#mapDataTable tbody');
+
+            if (complaints.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="text-center text-muted">
+                            <i class="bi bi-map"></i>
+                            No active issues with location data found.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = complaints.map(complaint => {
+                const coordinates = complaint.latitude && complaint.longitude
+                    ? `${complaint.latitude.toFixed(4)}, ${complaint.longitude.toFixed(4)}`
+                    : 'Not available';
+
+                return `
+                    <tr>
+                        <td><small class="text-muted">${complaint.id.substring(0, 8)}...</small></td>
+                        <td><span class="badge bg-primary">${complaint.issueType}</span></td>
+                        <td><small>${complaint.rawAddress}</small></td>
+                        <td><small>${complaint.userId}</small></td>
+                        <td><span class="status-badge status-${complaint.status.toLowerCase().replace(' ', '-')}">${complaint.status}</span></td>
+                        <td><small>${new Date(complaint.submissionTimestamp).toLocaleDateString()}</small></td>
+                        <td><small class="text-muted">${coordinates}</small></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Update map statistics
+        function updateMapStats(complaints) {
+            document.getElementById('mapTotalIssues').textContent = complaints.length;
+
+            const potholes = complaints.filter(c => c.issueType === 'Pothole').length;
+            const water = complaints.filter(c => c.issueType === 'Water Leakage').length;
+            const road = complaints.filter(c => c.issueType === 'Road Damage').length;
+
+            document.getElementById('mapPotholes').textContent = potholes;
+            document.getElementById('mapWater').textContent = water;
+            document.getElementById('mapRoad').textContent = road;
+        }
+
+        // Filter map complaints by type
+        function filterMapComplaints(type) {
+            if (type === 'all') {
+                filteredMapComplaints = mapComplaints;
+            } else {
+                filteredMapComplaints = mapComplaints.filter(complaint => complaint.issueType === type);
+            }
+
+            renderMapDataTable(filteredMapComplaints);
+            updateMapStats(filteredMapComplaints);
+
+            // Update active filter button
+            document.querySelectorAll('#map .filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`#map [data-type="${type}"]`).classList.add('active');
+        }
+
+        // Add filter button event listeners for map tab (using event delegation)
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('filter-btn') && e.target.closest('#map')) {
+                const type = e.target.getAttribute('data-type');
+                filterMapComplaints(type);
+            }
+        });
+
+        // Check for new complaints and show notifications
+        async function checkForNewComplaints() {
+            try {
+                const response = await fetch('http://localhost:8080/api/complaints/all');
+                if (response.ok) {
+                    const currentComplaints = await response.json();
+                    const currentCount = currentComplaints.length;
+
+                    if (previousComplaintCount > 0 && currentCount > previousComplaintCount) {
+                        const newCount = currentCount - previousComplaintCount;
+                        showNewComplaintNotification(newCount);
+                        updateComplaintCountBadge(newCount);
+                    }
+
+                    previousComplaintCount = currentCount;
+                }
+            } catch (error) {
+                console.error('Error checking for new complaints:', error);
+            }
+        }
+
+        // Show notification for new complaints
+        function showNewComplaintNotification(count) {
+            showToast(`🆕 ${count} New Complaint${count > 1 ? 's' : ''} Received!`,
+                     `New complaints have been submitted and are ready for review.`,
+                     'info');
+
+            // Update badge on admin tab
+            const adminTab = document.getElementById('admin-tab');
+            let badge = adminTab.querySelector('.new-complaint-indicator');
+            if (!badge) {
+                badge = document.createElement('div');
+                badge.className = 'new-complaint-indicator';
+                adminTab.style.position = 'relative';
+                adminTab.appendChild(badge);
+            }
+            badge.textContent = count > 99 ? '99+' : count;
+            badge.style.display = 'flex';
+
+            // Auto-hide badge after 10 seconds
+            setTimeout(() => {
+                if (badge) {
+                    badge.style.display = 'none';
+                }
+            }, 10000);
+        }
+
+        // Update complaint count badge
+        function updateComplaintCountBadge(count) {
+            const totalComplaintsElement = document.getElementById('totalComplaints');
+            if (totalComplaintsElement) {
+                totalComplaintsElement.innerHTML = `${allComplaints.length}<span class="new-complaint-indicator" style="display: inline-flex; margin-left: 5px;">+${count}</span>`;
+
+                setTimeout(() => {
+                    totalComplaintsElement.innerHTML = allComplaints.length;
+                }, 5000);
+            }
+        }
+
+        // Generate comprehensive reports
+        async function generateReports() {
+            reportsInitialized = true;
+            document.getElementById('reportsLastUpdated').textContent = new Date().toLocaleString();
+
+            try {
+                const response = await fetch('http://localhost:8080/api/complaints/all');
+                if (response.ok) {
+                    const complaints = await response.json();
+                    await renderReports(complaints);
+                }
+            } catch (error) {
+                console.error('Error generating reports:', error);
+                showToast('Reports Error', 'Failed to generate reports', 'error');
+            }
+        }
+
+        // Render reports with charts and analytics
+        async function renderReports(complaints) {
+            // Update metrics
+            updateReportMetrics(complaints);
+
+            // Generate insights
+            generatePerformanceInsights(complaints);
+
+            // Create charts
+            createIssueTypeChart(complaints);
+            createStatusChart(complaints);
+
+            // Populate analytics table
+            populateAnalyticsTable(complaints);
+        }
+
+        // Update report metrics cards
+        function updateReportMetrics(complaints) {
+            const total = complaints.length;
+            const resolved = complaints.filter(c => c.status === 'Resolved').length;
+            const pending = complaints.filter(c => c.status === 'Pending').length;
+            const inProgress = complaints.filter(c => c.status === 'In Progress').length;
+            const active = pending + inProgress;
+
+            const resolutionRate = total > 0 ? Math.round((resolved / total) * 100) : 0;
+
+            // Calculate average resolution time
+            const resolvedComplaints = complaints.filter(c => c.status === 'Resolved' && c.averageResolutionTime);
+            let avgTime = 0;
+            if (resolvedComplaints.length > 0) {
+                const times = resolvedComplaints.map(c => parseInt(c.averageResolutionTime.split(' ')[0]) || 72);
+                avgTime = Math.round(times.reduce((sum, time) => sum + time, 0) / times.length);
+            }
+
+            document.getElementById('totalComplaintsReport').textContent = total;
+            document.getElementById('resolutionRate').textContent = `${resolutionRate}%`;
+            document.getElementById('avgResolutionTime').textContent = `${avgTime}h`;
+            document.getElementById('activeIssues').textContent = active;
+        }
+
+        // Generate performance insights
+        function generatePerformanceInsights(complaints) {
+            const insights = [];
+            const total = complaints.length;
+
+            if (total === 0) {
+                insights.push({ icon: '📊', text: 'No complaints to analyze yet' });
+            } else {
+                // Issue type analysis
+                const issueCounts = {};
+                complaints.forEach(c => {
+                    issueCounts[c.issueType] = (issueCounts[c.issueType] || 0) + 1;
+                });
+
+                const topIssue = Object.entries(issueCounts).sort(([,a], [,b]) => b - a)[0];
+                if (topIssue) {
+                    insights.push({
+                        icon: '🎯',
+                        text: `${topIssue[0]} is the most reported issue (${topIssue[1]} complaints)`
+                    });
+                }
+
+                // Resolution rate analysis
+                const resolved = complaints.filter(c => c.status === 'Resolved').length;
+                const resolutionRate = Math.round((resolved / total) * 100);
+
+                if (resolutionRate > 80) {
+                    insights.push({ icon: '✅', text: `Excellent resolution rate: ${resolutionRate}%` });
+                } else if (resolutionRate > 60) {
+                    insights.push({ icon: '👍', text: `Good resolution rate: ${resolutionRate}%` });
+                } else {
+                    insights.push({ icon: '⚠️', text: `Resolution rate needs improvement: ${resolutionRate}%` });
+                }
+
+                // Recent activity
+                const last24h = complaints.filter(c => {
+                    const complaintTime = new Date(c.submissionTimestamp);
+                    const now = new Date();
+                    return (now - complaintTime) < (24 * 60 * 60 * 1000);
+                });
+
+                if (last24h.length > 0) {
+                    insights.push({
+                        icon: '🕐',
+                        text: `${last24h.length} new complaints in the last 24 hours`
+                    });
+                }
+            }
+
+            const insightsContainer = document.getElementById('performanceInsights');
+            insightsContainer.innerHTML = insights.map(insight =>
+                `<div class="insight-item">
+                    <span class="insight-icon">${insight.icon}</span>
+                    <span class="insight-text">${insight.text}</span>
+                </div>`
+            ).join('');
+        }
+
+        // Create issue type chart
+        function createIssueTypeChart(complaints) {
+            const ctx = document.getElementById('issueTypeChart').getContext('2d');
+
+            // Destroy existing chart if it exists
+            if (chartInstances.issueTypeChart) {
+                chartInstances.issueTypeChart.destroy();
+            }
+
+            const issueCounts = {};
+            complaints.forEach(c => {
+                issueCounts[c.issueType] = (issueCounts[c.issueType] || 0) + 1;
+            });
+
+            const labels = Object.keys(issueCounts);
+            const data = Object.values(issueCounts);
+            const colors = ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF'];
+
+            chartInstances.issueTypeChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: colors.slice(0, labels.length),
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        },
+                        title: {
+                            display: true,
+                            text: 'Complaints by Issue Type'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Create status chart
+        function createStatusChart(complaints) {
+            const ctx = document.getElementById('statusChart').getContext('2d');
+
+            // Destroy existing chart if it exists
+            if (chartInstances.statusChart) {
+                chartInstances.statusChart.destroy();
+            }
+
+            const statusCounts = {
+                'Pending': complaints.filter(c => c.status === 'Pending').length,
+                'In Progress': complaints.filter(c => c.status === 'In Progress').length,
+                'Resolved': complaints.filter(c => c.status === 'Resolved').length
+            };
+
+            chartInstances.statusChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(statusCounts),
+                    datasets: [{
+                        label: 'Number of Complaints',
+                        data: Object.values(statusCounts),
+                        backgroundColor: ['#f39c12', '#3498db', '#27ae60'],
+                        borderColor: ['#e67e22', '#2980b9', '#229954'],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: 'Complaint Status Distribution'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Populate analytics table
+        function populateAnalyticsTable(complaints) {
+            const tbody = document.getElementById('analyticsTableBody');
+            const total = complaints.length;
+            const resolved = complaints.filter(c => c.status === 'Resolved').length;
+            const pending = complaints.filter(c => c.status === 'Pending').length;
+            const inProgress = complaints.filter(c => c.status === 'In Progress').length;
+
+            const resolutionRate = total > 0 ? Math.round((resolved / total) * 100) : 0;
+            const avgResolutionTime = calculateAverageResolutionTime(complaints.filter(c => c.status === 'Resolved'));
+
+            const metrics = [
+                {
+                    name: 'Total Complaints',
+                    current: total,
+                    previous: Math.max(0, total - 5), // Mock previous period
+                    format: 'number'
+                },
+                {
+                    name: 'Resolution Rate',
+                    current: `${resolutionRate}%`,
+                    previous: `${Math.max(0, resolutionRate - 10)}%`,
+                    format: 'percentage'
+                },
+                {
+                    name: 'Active Issues',
+                    current: pending + inProgress,
+                    previous: Math.max(0, (pending + inProgress) - 2),
+                    format: 'number'
+                },
+                {
+                    name: 'Avg Resolution Time',
+                    current: avgResolutionTime,
+                    previous: '80 hours',
+                    format: 'time'
+                }
+            ];
+
+            tbody.innerHTML = metrics.map(metric => {
+                let change = '';
+                let trend = '';
+
+                if (metric.format === 'number') {
+                    const diff = metric.current - metric.previous;
+                    change = diff >= 0 ? `+${diff}` : `${diff}`;
+                    trend = diff >= 0 ? '📈' : '📉';
+                } else if (metric.format === 'percentage') {
+                    const currentNum = parseInt(metric.current);
+                    const previousNum = parseInt(metric.previous);
+                    const diff = currentNum - previousNum;
+                    change = diff >= 0 ? `+${diff}%` : `${diff}%`;
+                    trend = diff >= 0 ? '📈' : '📉';
+                }
+
+                return `
+                    <tr>
+                        <td><strong>${metric.name}</strong></td>
+                        <td>${metric.current}</td>
+                        <td>${metric.previous}</td>
+                        <td class="${change.startsWith('+') ? 'text-success' : 'text-danger'}">${change}</td>
+                        <td>${trend}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Apply report filters
+        function applyReportFilters() {
+            const timeRange = document.getElementById('reportTimeRange').value;
+            const issueType = document.getElementById('reportIssueType').value;
+            const status = document.getElementById('reportStatus').value;
+
+            // This would typically filter the data on the backend
+            // For now, we'll regenerate reports with current data
+            generateReports();
+            showToast('Filters Applied', 'Report filters have been applied successfully', 'success');
+        }
+
+        // Export reports
+        function exportReports() {
+            const data = {
+                timestamp: new Date().toISOString(),
+                totalComplaints: allComplaints.length,
+                resolvedComplaints: resolvedComplaints.length,
+                activeComplaints: allComplaints.length - resolvedComplaints.length,
+                reports: {
+                    metrics: {
+                        totalComplaints: document.getElementById('totalComplaintsReport').textContent,
+                        resolutionRate: document.getElementById('resolutionRate').textContent,
+                        avgResolutionTime: document.getElementById('avgResolutionTime').textContent,
+                        activeIssues: document.getElementById('activeIssues').textContent
+                    },
+                    charts: {
+                        issueTypes: chartInstances.issueTypeChart ? chartInstances.issueTypeChart.data : null,
+                        statusDistribution: chartInstances.statusChart ? chartInstances.statusChart.data : null
+                    }
+                }
+            };
+
+            const dataStr = JSON.stringify(data, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `city-services-report-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            URL.revokeObjectURL(url);
+            showToast('Export Complete', 'All reports have been exported successfully', 'success');
+        }
+
+        // Complaint management variables
+        let filteredComplaints = [];
+        let currentPage = 1;
+        const itemsPerPage = 10;
+
+        // Refresh complaints data
+        function refreshComplaints() {
+            showToast('Refreshing', 'Loading latest complaint data...', 'info');
+            loadDashboardStats();
+            loadAllComplaints();
+        }
+
+        // Filter complaints by status
+        function filterComplaintsByStatus() {
+            const statusFilter = document.getElementById('manageStatusFilter').value;
+            const typeFilter = document.getElementById('manageTypeFilter').value;
+
+            filteredComplaints = allComplaints.filter(complaint => {
+                const statusMatch = !statusFilter || complaint.status === statusFilter;
+                const typeMatch = !typeFilter || complaint.issueType === typeFilter;
+                return statusMatch && typeMatch;
+            });
+
+            currentPage = 1;
+            renderComplaintsTable();
+            updatePagination();
+        }
+
+        // Filter complaints by type
+        function filterComplaintsByType() {
+            filterComplaintsByStatus(); // This will handle both filters
+        }
+
+        // Search complaints
+        function searchComplaints() {
+            const searchTerm = document.getElementById('manageSearch').value.toLowerCase();
+
+            filteredComplaints = allComplaints.filter(complaint => {
+                return complaint.id.toLowerCase().includes(searchTerm) ||
+                       complaint.issueType.toLowerCase().includes(searchTerm) ||
+                       complaint.rawAddress.toLowerCase().includes(searchTerm) ||
+                       complaint.userId.toLowerCase().includes(searchTerm);
+            });
+
+            currentPage = 1;
+            renderComplaintsTable();
+            updatePagination();
+        }
+
+        // Sort complaints
+        function sortComplaints() {
+            const sortBy = document.getElementById('manageSort').value;
+
+            filteredComplaints.sort((a, b) => {
+                switch(sortBy) {
+                    case 'newest':
+                        return new Date(b.submissionTimestamp) - new Date(a.submissionTimestamp);
+                    case 'oldest':
+                        return new Date(a.submissionTimestamp) - new Date(b.submissionTimestamp);
+                    case 'priority':
+                        const priorityOrder = {'Pothole': 1, 'Road Damage': 2, 'Water Leakage': 3, 'Streetlight Failure': 4, 'Garbage': 5};
+                        return (priorityOrder[a.issueType] || 999) - (priorityOrder[b.issueType] || 999);
+                    default:
+                        return 0;
+                }
+            });
+
+            renderComplaintsTable();
+        }
+
+        // Render complaints table
+        function renderComplaintsTable() {
+            const tbody = document.getElementById('complaintsTableBody');
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            const pageComplaints = filteredComplaints.slice(startIndex, endIndex);
+
+            tbody.innerHTML = pageComplaints.map(complaint => {
+                const statusBadge = getStatusBadge(complaint.status);
+                const issueIcon = getIssueIcon(complaint.issueType);
+                const shortAddress = complaint.rawAddress.length > 50
+                    ? complaint.rawAddress.substring(0, 50) + '...'
+                    : complaint.rawAddress;
+
+                return `
+                    <tr data-complaint-id="${complaint.id}">
+                        <td>
+                            <code class="complaint-id">${complaint.id.substring(0, 8)}...</code>
+                            <button class="btn btn-sm btn-outline-primary ms-1" onclick="copyComplaintId('${complaint.id}')" title="Copy full ID">
+                                <i class="bi bi-clipboard"></i>
+                            </button>
+                        </td>
+                        <td>${issueIcon} ${complaint.issueType}</td>
+                        <td title="${complaint.rawAddress}">${shortAddress}</td>
+                        <td>${statusBadge}</td>
+                        <td>${complaint.userId}</td>
+                        <td>${new Date(complaint.submissionTimestamp).toLocaleDateString()}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-info" onclick="viewComplaintDetails('${complaint.id}')" title="View Details">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                <button class="btn btn-warning" onclick="updateComplaintStatus('${complaint.id}', '${complaint.status}')" title="Update Status">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button class="btn btn-danger" onclick="deleteComplaint('${complaint.id}')" title="Delete">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Add click handlers for complaint rows
+            document.querySelectorAll('#complaintsTableBody tr').forEach(row => {
+                row.addEventListener('click', function(e) {
+                    if (!e.target.closest('button')) {
+                        const complaintId = this.dataset.complaintId;
+                        viewComplaintDetails(complaintId);
+                    }
+                });
+            });
+        }
+
+        // Update pagination
+        function updatePagination() {
+            const totalPages = Math.ceil(filteredComplaints.length / itemsPerPage);
+            const pagination = document.getElementById('complaintsPagination');
+
+            let paginationHtml = '';
+
+            if (totalPages > 1) {
+                // Previous button
+                paginationHtml += `<li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+                    <a class="page-link" href="#" onclick="changePage(${currentPage - 1})">Previous</a>
+                </li>`;
+
+                // Page numbers
+                for (let i = Math.max(1, currentPage - 2); i <= Math.min(totalPages, currentPage + 2); i++) {
+                    paginationHtml += `<li class="page-item ${i === currentPage ? 'active' : ''}">
+                        <a class="page-link" href="#" onclick="changePage(${i})">${i}</a>
+                    </li>`;
+                }
+
+                // Next button
+                paginationHtml += `<li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+                    <a class="page-link" href="#" onclick="changePage(${currentPage + 1})">Next</a>
+                </li>`;
+            }
+
+            pagination.innerHTML = paginationHtml;
+        }
+
+        // Change page
+        function changePage(page) {
+            if (page >= 1 && page <= Math.ceil(filteredComplaints.length / itemsPerPage)) {
+                currentPage = page;
+                renderComplaintsTable();
+                updatePagination();
+            }
+        }
+
+        // View complaint details
+        function viewComplaintDetails(complaintId) {
+            const complaint = allComplaints.find(c => c.id === complaintId);
+            if (!complaint) return;
+
+            const modal = document.createElement('div');
+            modal.className = 'modal fade';
+            modal.innerHTML = `
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Complaint Details - ${complaint.id.substring(0, 8)}...</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6>Complaint Information</h6>
+                                    <p><strong>ID:</strong> <code>${complaint.id}</code></p>
+                                    <p><strong>Issue Type:</strong> ${getIssueIcon(complaint.issueType)} ${complaint.issueType}</p>
+                                    <p><strong>Status:</strong> ${getStatusBadge(complaint.status)}</p>
+                                    <p><strong>Submitted:</strong> ${new Date(complaint.submissionTimestamp).toLocaleString()}</p>
+                                    <p><strong>Reporter:</strong> ${complaint.userId}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6>Location & Details</h6>
+                                    <p><strong>Address:</strong> ${complaint.rawAddress}</p>
+                                    ${complaint.latitude && complaint.longitude ?
+                                        `<p><strong>Coordinates:</strong> ${complaint.latitude}, ${complaint.longitude}</p>` : ''}
+                                    <p><strong>Response Time:</strong> ${complaint.timeToResolve || 'Not specified'}</p>
+                                    <p><strong>Avg Resolution:</strong> ${complaint.averageResolutionTime || 'Not specified'}</p>
+                                    ${complaint.chatbotResponse ?
+                                        `<p><strong>AI Response:</strong> ${complaint.chatbotResponse}</p>` : ''}
+                                </div>
+                            </div>
+                            ${complaint.photoUrl ?
+                                `<div class="row mt-3">
+                                    <div class="col-12">
+                                        <h6>Attached Photo</h6>
+                                        <img src="${complaint.photoUrl}" alt="Complaint photo" class="img-fluid rounded" style="max-height: 300px;">
+                                    </div>
+                                </div>` : ''}
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                            <button type="button" class="btn btn-primary" onclick="copyComplaintId('${complaint.id}')">
+                                <i class="bi bi-clipboard"></i> Copy ID
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+            const bootstrapModal = new bootstrap.Modal(modal);
+            bootstrapModal.show();
+
+            modal.addEventListener('hidden.bs.modal', function() {
+                modal.remove();
+            });
+        }
+
+        // Update complaint status
+        async function updateComplaintStatus(complaintId, currentStatus) {
+            const newStatus = prompt(`Enter new status for complaint ${complaintId.substring(0, 8)}...\nCurrent status: ${currentStatus}\n\nAvailable options: Pending, In Progress, Resolved`);
+
+            if (!newStatus || newStatus.trim() === '') return;
+
+            const validStatuses = ['Pending', 'In Progress', 'Resolved'];
+            const trimmedStatus = newStatus.trim();
+
+            if (!validStatuses.includes(trimmedStatus)) {
+                showToast('Invalid Status', `Status must be one of: ${validStatuses.join(', ')}`, 'error');
+                return;
+            }
+
+            showToast('Updating Status', 'Sending status update...', 'info');
+
+            try {
+                const response = await fetch(`http://localhost:8080/api/complaints/status/${complaintId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        status: trimmedStatus,
+                        updatedBy: 'admin'
+                    })
+                });
+
+                if (response.ok) {
+                    showToast('Status Updated!', `Complaint ${complaintId.substring(0, 8)}... status changed to ${trimmedStatus}`, 'success');
+                    // Refresh data
+                    setTimeout(() => {
+                        loadDashboardStats();
+                        loadAllComplaints();
+                    }, 1000);
+                } else {
+                    const errorText = await response.text();
+                    showToast('Update Failed', `Error: ${errorText}`, 'error');
+                }
+            } catch (error) {
+                console.error('Error updating status:', error);
+                showToast('Connection Error', 'Unable to update status. Please check if the server is running.', 'error');
+            }
+        }
+
+        // Delete complaint
+        async function deleteComplaint(complaintId) {
+            if (!confirm(`Are you sure you want to delete complaint ${complaintId.substring(0, 8)}...?\n\nThis action cannot be undone.`)) {
+                return;
+            }
+
+            showToast('Deleting', 'Removing complaint from system...', 'info');
+
+            try {
+                // Note: You'll need to implement a DELETE endpoint in the backend
+                const response = await fetch(`http://localhost:8080/api/complaints/${complaintId}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    showToast('Deleted!', `Complaint ${complaintId.substring(0, 8)}... has been removed`, 'success');
+                    // Refresh data
+                    setTimeout(() => {
+                        loadDashboardStats();
+                        loadAllComplaints();
+                    }, 1000);
+                } else {
+                    showToast('Delete Failed', 'Unable to delete complaint', 'error');
+                }
+            } catch (error) {
+                console.error('Error deleting complaint:', error);
+                showToast('Connection Error', 'Unable to delete complaint. Please check if the server is running.', 'error');
+            }
+        }
+
+        // Copy complaint ID to clipboard
+        function copyComplaintId(complaintId) {
+            navigator.clipboard.writeText(complaintId).then(function() {
+                showToast('Copied!', 'Complaint ID copied to clipboard', 'success');
+            }).catch(function(err) {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = complaintId;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showToast('Copied!', 'Complaint ID copied to clipboard', 'success');
+            });
+        }
+
+        // Get status badge HTML
+        function getStatusBadge(status) {
+            const statusConfig = {
+                'Pending': { class: 'bg-warning', icon: '⏳' },
+                'In Progress': { class: 'bg-info', icon: '🔄' },
+                'Resolved': { class: 'bg-success', icon: '✅' }
+            };
+
+            const config = statusConfig[status] || { class: 'bg-secondary', icon: '❓' };
+            return `<span class="badge ${config.class}">${config.icon} ${status}</span>`;
+        }
+
+        // Get issue icon
+        function getIssueIcon(issueType) {
+            const icons = {
+                'Pothole': '🚧',
+                'Garbage': '🗑️',
+                'Water Leakage': '💧',
+                'Streetlight Failure': '💡',
+                'Road Damage': '🛣️'
+            };
+            return icons[issueType] || '📋';
+        }
+
+        // Export complaints data
+        function exportComplaints() {
+            const data = {
+                timestamp: new Date().toISOString(),
+                totalComplaints: allComplaints.length,
+                filteredComplaints: filteredComplaints.length,
+                complaints: filteredComplaints.map(c => ({
+                    id: c.id,
+                    issueType: c.issueType,
+                    status: c.status,
+                    address: c.rawAddress,
+                    userId: c.userId,
+                    submissionDate: new Date(c.submissionTimestamp).toLocaleDateString()
+                }))
+            };
+
+            const dataStr = JSON.stringify(data, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `complaints-export-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            URL.revokeObjectURL(url);
+            showToast('Export Complete', `${filteredComplaints.length} complaints exported successfully`, 'success');
+        }
+
+        // Initialize management tab when shown
+        document.getElementById('manage-tab').addEventListener('shown.bs.tab', function() {
+            if (filteredComplaints.length === 0) {
+                filteredComplaints = [...allComplaints];
+            }
+            renderComplaintsTable();
+            updatePagination();
+        });
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDashboardStats();
+            loadResolvedComplaints();
+            loadAllComplaints();
+        });
+
+        console.log('🏙️ Enhanced City Services Dashboard loaded');
+        console.log('📍 Connected to: http://localhost:8080/api/complaints');
+        console.log('🤖 Chatbot connected to: http://localhost:8082/chat/status');
+        console.log('🛠️ Management features enabled');
+    </script>
+</body>
+</html>

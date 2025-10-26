@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Complaint - Improve My City</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .search-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .search-section h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 10px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .search-form input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .search-form button {
+            padding: 15px 30px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .search-form button:hover {
+            background: #2980b9;
+        }
+
+        .complaint-details {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .complaint-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #3498db;
+        }
+
+        .complaint-number {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #3498db;
+            margin-bottom: 10px;
+        }
+
+        .complaint-status {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-in-progress { background: #d1ecf1; color: #0c5460; }
+        .status-resolved { background: #d4edda; color: #155724; }
+        .status-closed { background: #f8f9fa; color: #6c757d; }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .detail-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .detail-label {
+            font-weight: bold;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            font-size: 1.1em;
+            color: #333;
+        }
+
+        .timeline {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .timeline h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .timeline-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .timeline-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #3498db;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-weight: bold;
+        }
+
+        .timeline-content {
+            flex: 1;
+        }
+
+        .timeline-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .timeline-description {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .timeline-time {
+            color: #999;
+            font-size: 0.8em;
+        }
+
+        .not-found {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .not-found h2 {
+            color: #e74c3c;
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #3498db;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            margin: 10px;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            background: #2980b9;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 Track Your Complaint</h1>
+            <p>Improve My City - Complaint Management System</p>
+        </div>
+
+        <div class="content">
+            <!-- Search Section -->
+            <div class="search-section">
+                <h2>Enter Your Complaint Number</h2>
+                <form class="search-form" onsubmit="trackComplaint(event)">
+                    <input type="text" id="complaintNumber" placeholder="Enter complaint number (e.g., CMP20251025001)" required>
+                    <button type="submit">🔍 Track</button>
+                </form>
+            </div>
+
+            <!-- Error Messages -->
+            <div id="errorContainer"></div>
+
+            <!-- Complaint Details -->
+            <div id="complaintDetails" style="display: none;">
+                <div class="complaint-header">
+                    <div class="complaint-number" id="displayComplaintNumber">-</div>
+                    <div class="complaint-status" id="displayStatus">
+                        <span id="statusText">-</span>
+                    </div>
+                </div>
+
+                <div class="details-grid">
+                    <div class="detail-item">
+                        <div class="detail-label">Issue Type</div>
+                        <div class="detail-value" id="issueType">-</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Location</div>
+                        <div class="detail-value" id="location">-</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Submitted Date</div>
+                        <div class="detail-value" id="submittedDate">-</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Email</div>
+                        <div class="detail-value" id="email">-</div>
+                    </div>
+                </div>
+
+                <!-- Timeline -->
+                <div class="timeline">
+                    <h3>📋 Complaint Timeline</h3>
+                    <div id="timelineContainer">
+                        <div class="loading">Loading timeline...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Not Found -->
+            <div id="notFound" style="display: none;">
+                <div class="not-found">
+                    <h2>❌ Complaint Not Found</h2>
+                    <p>We couldn't find a complaint with that number. Please check your complaint number and try again.</p>
+                    <div style="margin-top: 20px;">
+                        <a href="/" class="btn">🏠 Back to Home</a>
+                        <a href="/admin" class="btn">📊 Admin Dashboard</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading -->
+            <div id="loading" style="display: none;">
+                <div class="loading">🔄 Loading complaint details...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Track complaint function
+        async function trackComplaint(event) {
+            event.preventDefault();
+
+            const complaintNumber = document.getElementById('complaintNumber').value.trim();
+            if (!complaintNumber) return;
+
+            showLoading();
+
+            try {
+                const response = await fetch(`/api/complaints/${complaintNumber}`);
+                const complaint = await response.json();
+
+                if (response.ok && complaint) {
+                    displayComplaint(complaint);
+                    showComplaintDetails();
+                } else {
+                    showNotFound();
+                }
+
+            } catch (error) {
+                console.error('Error tracking complaint:', error);
+                showError('❌ Error tracking complaint. Please try again.');
+                showNotFound();
+            }
+        }
+
+        // Display complaint details
+        function displayComplaint(complaint) {
+            // Update basic info
+            document.getElementById('displayComplaintNumber').textContent = complaint.complaintNumber;
+            document.getElementById('issueType').textContent = complaint.issueType;
+            document.getElementById('location').textContent = complaint.rawAddress;
+            document.getElementById('submittedDate').textContent =
+                new Date(complaint.createdDate).toLocaleDateString();
+            document.getElementById('email').textContent = complaint.email || 'N/A';
+
+            // Update status
+            const statusElement = document.getElementById('statusText');
+            statusElement.textContent = complaint.status;
+
+            const statusDiv = document.getElementById('displayStatus');
+            statusDiv.className = `complaint-status status-${complaint.status.toLowerCase().replace('_', '-')}`;
+
+            // Create timeline
+            createTimeline(complaint);
+        }
+
+        // Create timeline
+        function createTimeline(complaint) {
+            const timelineContainer = document.getElementById('timelineContainer');
+            const timeline = [];
+
+            // Submitted
+            timeline.push({
+                icon: '📝',
+                title: 'Complaint Submitted',
+                description: `Issue: ${complaint.issueType}`,
+                time: new Date(complaint.createdDate).toLocaleString()
+            });
+
+            // Current status
+            let statusDescription = '';
+            switch(complaint.status) {
+                case 'PENDING':
+                    statusDescription = 'Your complaint is being reviewed';
+                    break;
+                case 'IN_PROGRESS':
+                    statusDescription = 'Work has started on your complaint';
+                    break;
+                case 'RESOLVED':
+                    statusDescription = 'Your complaint has been resolved';
+                    break;
+                case 'CLOSED':
+                    statusDescription = 'Complaint closed';
+                    break;
+                default:
+                    statusDescription = 'Status update';
+            }
+
+            if (complaint.status !== 'PENDING') {
+                timeline.push({
+                    icon: '⚡',
+                    title: `Status: ${complaint.status}`,
+                    description: statusDescription,
+                    time: complaint.updatedDate ?
+                        new Date(complaint.updatedDate).toLocaleString() :
+                        new Date(complaint.createdDate).toLocaleString()
+                });
+            }
+
+            timelineContainer.innerHTML = timeline.map(item => `
+                <div class="timeline-item">
+                    <div class="timeline-icon">${item.icon}</div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">${item.title}</div>
+                        <div class="timeline-description">${item.description}</div>
+                        <div class="timeline-time">${item.time}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Show/hide functions
+        function showLoading() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('complaintDetails').style.display = 'none';
+            document.getElementById('notFound').style.display = 'none';
+            document.getElementById('errorContainer').innerHTML = '';
+        }
+
+        function showComplaintDetails() {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('complaintDetails').style.display = 'block';
+            document.getElementById('notFound').style.display = 'none';
+        }
+
+        function showNotFound() {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('complaintDetails').style.display = 'none';
+            document.getElementById('notFound').style.display = 'block';
+        }
+
+        function showError(message) {
+            document.getElementById('errorContainer').innerHTML =
+                `<div class="error">${message}</div>`;
+        }
+
+        // Auto-focus search input
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('complaintNumber').focus();
+        });
+    </script>
+</body>
+</html>

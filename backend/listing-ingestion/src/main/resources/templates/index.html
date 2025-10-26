@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Improve My City - Complaint Management System</title>
+    
+    <!-- Anime.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    
+    <!-- AOS (Animate On Scroll) -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f8f9fa;
+            overflow-x: hidden;
+        }
+
+        /* Hero Section with Background Image */
+        .hero-section {
+            position: relative;
+            min-height: 100vh;
+            background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.7)), 
+                        url('https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?w=1600') center/cover fixed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .hero-content {
+            text-align: center;
+            color: white;
+            max-width: 900px;
+            z-index: 2;
+        }
+
+        .hero-content h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            letter-spacing: -1px;
+            line-height: 1.1;
+        }
+
+        .hero-content p {
+            font-size: 1.4rem;
+            font-weight: 300;
+            margin-bottom: 40px;
+            opacity: 0.95;
+            line-height: 1.6;
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
+            40% { transform: translateX(-50%) translateY(-20px); }
+            60% { transform: translateX(-50%) translateY(-10px); }
+        }
+
+        .scroll-indicator i {
+            font-size: 2rem;
+        }
+
+        /* Main Content Section */
+        .content-section {
+            background: linear-gradient(180deg, #ffffff 0%, #f8f9fa 100%);
+            padding: 80px 20px;
+            position: relative;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Section Header */
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-header h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 15px;
+        }
+
+        .section-header p {
+            font-size: 1.1rem;
+            color: #6c757d;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Grid Layout */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        /* Card Styling */
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05), 0 10px 20px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            border: 1px solid #e9ecef;
+        }
+
+        .card:hover {
+            box-shadow: 0 8px 12px rgba(0, 0, 0, 0.08), 0 20px 40px rgba(0, 0, 0, 0.08);
+            transform: translateY(-4px);
+        }
+
+        .card-header {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f1f3f5;
+        }
+
+        .card-header h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1a1a1a;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card-header h3 i {
+            color: #4a90e2;
+            font-size: 1.3rem;
+        }
+
+        /* Form Styling */
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #495057;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input[type="file"] {
+            padding: 10px;
+            cursor: pointer;
+            background: #f8f9fa;
+        }
+
+        .form-group input[type="file"]::-webkit-file-upload-button {
+            background: #4a90e2;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-right: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input[type="file"]::-webkit-file-upload-button:hover {
+            background: #357abd;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s ease;
+            background: #fff;
+            color: #212529;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #4a90e2;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+        }
+
+        .form-group select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23333' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            padding-right: 40px;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        /* Button Styling */
+        .btn-primary {
+            background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
+            color: white;
+            padding: 16px 32px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(74, 144, 226, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary:disabled {
+            background: #adb5bd;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Chat Section */
+        .chat-card {
+            grid-column: 1 / -1;
+        }
+
+        .chat-messages {
+            height: 400px;
+            overflow-y: auto;
+            padding: 24px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #e9ecef;
+        }
+
+        .chat-messages::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: #e9ecef;
+            border-radius: 4px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #adb5bd;
+            border-radius: 4px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb:hover {
+            background: #6c757d;
+        }
+
+        .message {
+            margin-bottom: 16px;
+            padding: 14px 18px;
+            border-radius: 12px;
+            max-width: 75%;
+            line-height: 1.5;
+            animation: messageSlide 0.3s ease;
+        }
+
+        @keyframes messageSlide {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .user-message {
+            background: #4a90e2;
+            color: white;
+            margin-left: auto;
+            text-align: right;
+        }
+
+        .bot-message {
+            background: white;
+            color: #212529;
+            border: 1px solid #e9ecef;
+        }
+
+        .chat-input-container {
+            display: flex;
+            gap: 12px;
+        }
+
+        .chat-input-container input {
+            flex: 1;
+            padding: 14px 18px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .chat-input-container input:focus {
+            outline: none;
+            border-color: #4a90e2;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+        }
+
+        .chat-input-container button {
+            padding: 14px 24px;
+            background: #4a90e2;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .chat-input-container button:hover {
+            background: #357abd;
+            transform: translateY(-2px);
+        }
+
+        /* Status Section */
+        .status-card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05), 0 10px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e9ecef;
+        }
+
+        .status-card h4 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-card h4 i {
+            color: #4a90e2;
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 16px;
+            border-bottom: 1px solid #f1f3f5;
+            align-items: center;
+        }
+
+        .status-item:last-child {
+            border-bottom: none;
+        }
+
+        .status-label {
+            font-weight: 500;
+            color: #495057;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-value {
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .status-value.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-value.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* Alerts */
+        #alertContainer {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            max-width: 400px;
+        }
+
+        .alert {
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            animation: slideInRight 0.4s ease;
+            border-left: 4px solid;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border-color: #28a745;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border-color: #dc3545;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border-color: #ffc107;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-content h1 {
+                font-size: 3rem;
+            }
+
+            .hero-content p {
+                font-size: 1.2rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero-content h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero-content p {
+                font-size: 1.1rem;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 24px;
+            }
+
+            .section-header h2 {
+                font-size: 2rem;
+            }
+
+            #alertContainer {
+                left: 20px;
+                right: 20px;
+                max-width: none;
+            }
+        }
+
+        /* Smooth Scroll */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Stats Counter */
+        .stats-section {
+            background: #1a1a1a;
+            padding: 60px 20px;
+            margin-top: -1px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .stat-item {
+            text-align: center;
+            color: white;
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #4a90e2;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 1.1rem;
+            color: #adb5bd;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+    </style>
+    
+    <!-- EmailJS SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <script>
+      (function(){
+          emailjs.init("NPRAtMJhtI4rt-Zsk");
+      })();
+    </script>
+</head>
+<body>
+    <!-- Hero Section with Background Image -->
+    <section class="hero-section">
+        <div class="hero-content" data-aos="fade-up" data-aos-duration="1000">
+            <h1>Improve My City</h1>
+            <p>Professional Complaint Management System for Smart Cities.<br>Report issues, track progress, and make your city better.</p>
+        </div>
+        <div class="scroll-indicator">
+            <i class="fas fa-chevron-down"></i>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats-section">
+        <div class="stats-grid">
+            <div class="stat-item" data-aos="fade-up" data-aos-delay="0">
+                <div class="stat-number" data-count="5000">0</div>
+                <div class="stat-label">Complaints Resolved</div>
+            </div>
+            <div class="stat-item" data-aos="fade-up" data-aos-delay="100">
+                <div class="stat-number" data-count="98">0</div>
+                <div class="stat-label">Success Rate %</div>
+            </div>
+            <div class="stat-item" data-aos="fade-up" data-aos-delay="200">
+                <div class="stat-number" data-count="24">0</div>
+                <div class="stat-label">Avg Response Hours</div>
+            </div>
+            <div class="stat-item" data-aos="fade-up" data-aos-delay="300">
+                <div class="stat-number" data-count="50000">0</div>
+                <div class="stat-label">Active Users</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content Section -->
+    <section class="content-section">
+        <div class="container">
+            <!-- Success/Error Messages -->
+            <div id="alertContainer"></div>
+
+            <!-- Section Header -->
+            <div class="section-header" data-aos="fade-up">
+                <h2>Submit Your Complaint</h2>
+                <p>Fill out the form below to report any issues in your city. Our team will review and respond promptly.</p>
+            </div>
+
+            <!-- Content Grid -->
+            <div class="content-grid">
+                <!-- Complaint Form -->
+                <div class="card" data-aos="fade-up" data-aos-delay="100">
+                    <div class="card-header">
+                        <h3><i class="fas fa-file-alt"></i> Complaint Details</h3>
+                    </div>
+
+                    <form id="complaintForm" enctype="multipart/form-data">
+                        <div class="form-group">
+                            <label for="userId">Email Address</label>
+                            <input type="email" id="userId" name="userId" required placeholder="your-email@example.com">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="name">Full Name</label>
+                            <input type="text" id="name" name="name" required placeholder="Enter your full name">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="phone">Phone Number</label>
+                            <input type="tel" id="phone" name="phone" required placeholder="+91-9876543210">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="issueType">Issue Category</label>
+                            <select id="issueType" name="category" required>
+                                <option value="">Select Issue Type</option>
+                                <option value="Pothole">Pothole</option>
+                                <option value="Street Light">Street Light</option>
+                                <option value="Garbage">Garbage Collection</option>
+                                <option value="Water Supply">Water Supply</option>
+                                <option value="Road Damage">Road Damage</option>
+                                <option value="Traffic Signal">Traffic Signal</option>
+                                <option value="Drainage">Drainage</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="rawAddress">Description</label>
+                            <textarea id="rawAddress" name="description" rows="3" required
+                                      placeholder="Description of complaint with location"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="complaintImage">Upload Image</label>
+                            <input type="file" id="complaintImage" name="image" accept="image/*" required style="padding: 10px; cursor: pointer;">
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="latitude">Latitude (optional)</label>
+                                <input type="number" step="any" id="latitude" name="latitude" placeholder="28.6139">
+                            </div>
+                            <div class="form-group">
+                                <label for="longitude">Longitude (optional)</label>
+                                <input type="number" step="any" id="longitude" name="longitude" placeholder="77.2090">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-primary" id="submitBtn">
+                            <i class="fas fa-paper-plane"></i> Submit Complaint
+                        </button>
+                    </form>
+                </div>
+
+                <!-- System Status -->
+                <div class="card" data-aos="fade-up" data-aos-delay="200">
+                    <div class="card-header">
+                        <h3><i class="fas fa-info-circle"></i> How It Works</h3>
+                    </div>
+                    
+                    <div style="line-height: 2; color: #495057;">
+                        <p style="margin-bottom: 20px;"><strong>1. Submit Complaint</strong><br>Fill out the form with details about the issue you've encountered in your city.</p>
+                        
+                        <p style="margin-bottom: 20px;"><strong>2. Get Confirmation</strong><br>Receive a unique complaint number via email for tracking your request.</p>
+                        
+                        <p style="margin-bottom: 20px;"><strong>3. Track Progress</strong><br>Use our AI assistant to check the status of your complaint anytime.</p>
+                        
+                        <p style="margin-bottom: 30px;"><strong>4. Issue Resolved</strong><br>Get notified when your complaint is addressed by the authorities.</p>
+
+                        <div class="status-card">
+                            <h4><i class="fas fa-server"></i> System Status</h4>
+                            <div class="status-item">
+                                <span class="status-label"><i class="fas fa-database"></i> Database</span>
+                                <span class="status-value" id="dbStatus">Checking...</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-label"><i class="fas fa-robot"></i> AI Assistant</span>
+                                <span class="status-value" id="aiStatus">Checking...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Chatbot Section -->
+                <div class="card chat-card" data-aos="fade-up" data-aos-delay="300">
+                    <div class="card-header">
+                        <h3><i class="fas fa-comments"></i> AI Assistant</h3>
+                    </div>
+                    
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message bot-message">
+                            <strong>Welcome to Improve My City!</strong><br><br>
+                            I'm your AI assistant. I can help you with:
+                            <br>• Submitting and tracking complaints
+                            <br>• Understanding the complaint process
+                            <br>• General information about city services
+                            <br>• Answering your questions
+                            <br><br>How can I assist you today?
+                        </div>
+                    </div>
+                    <div class="chat-input-container">
+                        <input type="text" id="chatInput" placeholder="Type your message here...">
+                        <button onclick="sendMessage()"><i class="fas fa-paper-plane"></i> Send</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Initialize AOS (Animate On Scroll)
+        document.addEventListener('DOMContentLoaded', function() {
+            AOS.init({
+                duration: 800,
+                easing: 'ease-in-out',
+                once: true,
+                offset: 100
+            });
+        });
+
+        // Counter Animation for Stats
+        function animateCounter(element, target) {
+            let current = 0;
+            const increment = target / 100;
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    element.textContent = target.toLocaleString();
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.floor(current).toLocaleString();
+                }
+            }, 20);
+        }
+
+        // Trigger counter animation when stats section is visible
+        const statNumbers = document.querySelectorAll('.stat-number');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const target = parseInt(entry.target.dataset.count);
+                    animateCounter(entry.target, target);
+                    observer.unobserve(entry.target);
+                }
+            });
+        });
+
+        statNumbers.forEach(stat => observer.observe(stat));
+
+        // Form submission with fetch API
+        document.getElementById('complaintForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const submitBtn = document.getElementById('submitBtn');
+            const originalHTML = submitBtn.innerHTML;
+
+            // Show loading state
+            submitBtn.innerHTML = '<span class="spinner"></span> Submitting...';
+            submitBtn.disabled = true;
+
+            try {
+                // Create FormData for multipart submission
+                const formData = new FormData();
+                formData.append('userId', document.getElementById('userId').value);
+                formData.append('name', document.getElementById('name').value);
+                formData.append('email', document.getElementById('userId').value);
+                formData.append('phone', document.getElementById('phone').value);
+                formData.append('category', document.getElementById('issueType').value);
+                formData.append('description', document.getElementById('rawAddress').value);
+                formData.append('latitude', document.getElementById('latitude').value || '');
+                formData.append('longitude', document.getElementById('longitude').value || '');
+                
+                // Add image if selected
+                const imageFile = document.getElementById('complaintImage').files[0];
+                if (imageFile) {
+                    formData.append('image', imageFile);
+                }
+
+                // Submit to REST API
+                const response = await fetch('/api/complaints', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                // Show result
+                if (result.success) {
+                    showAlert('success',
+                        `<strong>✓ Complaint submitted successfully!</strong><br>
+                        Complaint Number: <strong>${result.complaintNumber}</strong><br>
+                        Please save this number for tracking your complaint.`);
+
+                    // Add automated chatbot response
+                    setTimeout(() => {
+                        addChatMessage('bot', `✓ Your complaint has been submitted successfully! Your complaint number is <strong>${result.complaintNumber}</strong>. Please save this number for future reference.`);
+                    }, 1000);
+
+                    // Send email confirmation
+                    emailjs.send("service_r5lw1kh", "template_gmi94ic", {
+                        email: document.getElementById('userId').value,
+                        user_name: document.getElementById('name').value,
+                        complaint_number: result.complaintNumber,
+                        category: document.getElementById('issueType').value,
+                        description: document.getElementById('rawAddress').value,
+                        date: new Date().toLocaleString()
+                    })
+                    .then(function(response) {
+                        console.log("✅ Email sent successfully!", response.status, response.text);
+                        showAlert('success', '✓ Confirmation email sent successfully!');
+                    })
+                    .catch(function(error) {
+                        console.error("❌ Failed to send email:", error);
+                        showAlert('warning', '⚠ Complaint saved, but email could not be sent.');
+                    });
+
+                    // Clear form
+                    document.getElementById('complaintForm').reset();
+                } else {
+                    showAlert('error', result.message || 'Error submitting complaint. Please try again.');
+                }
+
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('error', '✗ Error submitting complaint. Please try again.');
+            } finally {
+                // Reset button
+                submitBtn.innerHTML = originalHTML;
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Chat functionality
+        async function sendMessage() {
+            const chatInput = document.getElementById('chatInput');
+            const message = chatInput.value.trim();
+
+            if (!message) return;
+
+            // Add user message
+            addChatMessage('user', message);
+            chatInput.value = '';
+
+            try {
+                // Call chatbot API
+                const response = await fetch('/api/chatbot', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: message })
+                });
+
+                const result = await response.json();
+
+                // Add bot response
+                addChatMessage('bot', result.response);
+
+            } catch (error) {
+                console.error('Chat error:', error);
+                addChatMessage('bot', 'I apologize, but I\'m currently unable to respond. Please try again later or contact support.');
+            }
+        }
+
+        // Add message to chat
+        function addChatMessage(type, message) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}-message`;
+            messageDiv.innerHTML = message;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Show alert messages
+        function showAlert(type, message) {
+            const alertContainer = document.getElementById('alertContainer');
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.innerHTML = message;
+
+            alertContainer.appendChild(alertDiv);
+
+            // Auto-remove after 8 seconds
+            setTimeout(() => {
+                alertDiv.style.animation = 'slideInRight 0.4s ease reverse';
+                setTimeout(() => alertDiv.remove(), 400);
+            }, 8000);
+        }
+
+        // Check system status
+        async function checkSystemStatus() {
+            try {
+                // Check complaints API
+                const complaintsResponse = await fetch('/api/complaints/health');
+                document.getElementById('dbStatus').textContent = '✓ Connected';
+                document.getElementById('dbStatus').className = 'status-value success';
+
+                // Check chatbot service
+                const chatbotResponse = await fetch('/api/chatbot/health');
+                const chatbotData = await chatbotResponse.json();
+                document.getElementById('aiStatus').textContent = '✓ Online';
+                document.getElementById('aiStatus').className = 'status-value success';
+
+            } catch (error) {
+                document.getElementById('dbStatus').textContent = '✗ Disconnected';
+                document.getElementById('dbStatus').className = 'status-value error';
+                document.getElementById('aiStatus').textContent = '✗ Offline';
+                document.getElementById('aiStatus').className = 'status-value error';
+            }
+        }
+
+        // Enter key for chat
+        document.getElementById('chatInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // Smooth scroll for scroll indicator
+        document.querySelector('.scroll-indicator').addEventListener('click', function() {
+            document.querySelector('.stats-section').scrollIntoView({ 
+                behavior: 'smooth' 
+            });
+        });
+
+        // Form input animations
+        const formInputs = document.querySelectorAll('input, textarea, select');
+        formInputs.forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.style.transform = 'translateX(4px)';
+                this.parentElement.style.transition = 'transform 0.2s ease';
+            });
+            
+            input.addEventListener('blur', function() {
+                this.parentElement.style.transform = 'translateX(0)';
+            });
+        });
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            checkSystemStatus();
+            
+            // Parallax effect for hero section
+            window.addEventListener('scroll', function() {
+                const scrolled = window.pageYOffset;
+                const heroSection = document.querySelector('.hero-section');
+                if (heroSection) {
+                    heroSection.style.transform = `translateY(${scrolled * 0.5}px)`;
+                }
+            });
+        });
+
+        // Add subtle hover effect to cards
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                anime({
+                    targets: this,
+                    scale: 1.01,
+                    duration: 300,
+                    easing: 'easeOutQuad'
+                });
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                anime({
+                    targets: this,
+                    scale: 1,
+                    duration: 300,
+                    easing: 'easeOutQuad'
+                });
+            });
+        });
+
+        // Button click animation
+        document.querySelectorAll('button').forEach(button => {
+            button.addEventListener('click', function(e) {
+                if (!this.disabled) {
+                    anime({
+                        targets: this,
+                        scale: [1, 0.95, 1],
+                        duration: 300,
+                        easing: 'easeOutQuad'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
